@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมทายภาพเปิดแผ่นป้าย</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt สำหรับภาษาไทยที่น่ารัก มินิมอล และอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js สำหรับเสียงเอฟเฟกต์น่ารักๆ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF7',
+                        'cream-dark': '#F7F1E5',
+                        blush: '#FFD6E0',
+                        'blush-dark': '#F4A2B5',
+                        'blush-text': '#8C3B50',
+                        mint: '#CBEFE1',
+                        'mint-dark': '#8ED1B8',
+                        'mint-text': '#25604B',
+                        cocoa: '#5C4D47',
+                        'cocoa-light': '#8A7972',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF7;
+            color: #5C4D47;
+            font-family: 'Prompt', sans-serif;
+            background-image: radial-gradient(#F2E8D5 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        /* แอนิเมชันเปิดแผ่นป้ายแบบ 3D นุ่มนวล */
+        .tile-wrapper {
+            perspective: 800px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tile-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            transform-style: preserve-3d;
+            border-radius: 0;
+        }
+
+        .tile-wrapper.revealed .tile-inner {
+            transform: rotateY(180deg) scale(0.85);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tile-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+            transition: filter 0.15s ease;
+        }
+
+        .tile-wrapper:not(.revealed):hover .tile-face {
+            filter: brightness(1.04);
+        }
+
+        .tile-wrapper:not(.revealed):active .tile-face {
+            filter: brightness(0.97);
+        }
+
+        .tile-wrapper.revealed .tile-inner {
+            transform: rotateY(180deg) scale(0.85);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tile-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            box-shadow: 0 3px 0 rgba(92, 77, 71, 0.12);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .tile-wrapper:not(.revealed):hover .tile-face {
+            filter: brightness(1.03);
+            transform: translateY(-2px);
+        }
+
+        .tile-wrapper:not(.revealed):active .tile-face {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 rgba(92, 77, 71, 0.12);
+        }
+
+        /* แอนิเมชันเขย่าเมื่อหมดเวลา */
+        @keyframes softShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: softShake 0.45s ease-in-out;
+        }
+
+        /* แอนิเมชันเด้งเบาๆ เมื่อเฉลย */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* ปรับแต่ง Scrollbar ให้น่ารัก */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F1E5;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #F4A2B5;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E88AA0;
+        }
+
+        /* ปุ่มสไตล์ Tactile ละมุนๆ */
+        .btn-pastel {
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 0 rgba(92, 77, 71, 0.12);
+        }
+        .btn-pastel:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 0 rgba(92, 77, 71, 0.14);
+        }
+        .btn-pastel:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(92, 77, 71, 0.12);
+        }
+        .btn-pastel:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ส่วนหัว (Header) -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-cream-dark">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-blush flex items-center justify-center text-xl shadow-sm">
+                    🎨
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-cocoa leading-tight">ทายภาพเปิดแผ่นป้าย</h1>
+                    <p class="text-[11px] sm:text-xs text-cocoa-light hidden sm:block">โหมดเล่นสนุก มินิมอล ปรับแต่งได้เอง</p>
+                </div>
+            </div>
+
+            <!-- แท็บสลับหน้าจอ -->
+            <div class="flex items-center gap-1.5 bg-cream-dark p-1 rounded-2xl">
+                <button id="tabPlay" onclick="switchTab('play')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-cocoa shadow-sm flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>เล่นเกม</span>
+                </button>
+                <button id="tabManage" onclick="switchTab('manage')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-cocoa-light hover:text-cocoa flex items-center gap-1.5">
+                    <span>⚙️</span>
+                    <span>จัดการภาพ & ตั้งค่า</span>
+                    <span id="imageCountBadge" class="bg-blush text-blush-text text-[10px] px-1.5 py-0.5 rounded-full font-bold">4</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องข้อความแจ้งเตือน (Toast Notification) แทน alert() -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div id="toastContent" class="bg-cocoa text-cream px-5 py-2.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2">
+            <span>✨</span>
+            <span id="toastText">แจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+
+        <!-- ==================== หน้าจอเล่นเกม (PLAY VIEW) ==================== -->
+        <section id="playView" class="space-y-4">
+
+            <!-- แถบสถานะ: ภาพที่เท่าไหร่ + นับแผ่นป้าย + จับเวลา -->
+            <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-cream-dark flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                
+                <!-- ฝั่งซ้าย: ข้อมูลข้อปัจจุบัน & จำนวนแผ่นที่เปิด -->
+                <div class="flex items-center justify-between md:justify-start gap-2 sm:gap-3 flex-wrap">
+                    <div class="flex items-center gap-2 bg-cream-dark px-3 py-1.5 rounded-2xl">
+                        <span class="text-sm">🖼️</span>
+                        <span class="text-xs sm:text-sm font-semibold text-cocoa">
+                            ภาพที่ <span id="currentIndexDisplay">1</span>/<span id="totalImagesDisplay">4</span>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-mint/60 px-3 py-1.5 rounded-2xl text-mint-text">
+                        <span class="text-sm">🧩</span>
+                        <span class="text-xs sm:text-sm font-semibold">
+                            เปิดแล้ว <span id="openedCountDisplay">0</span>/<span id="totalTilesDisplay">16</span> แผ่น
+                        </span>
+                    </div>
+
+                    <!-- ปุ่มสลับเสียง -->
+                    <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-2xl bg-cream hover:bg-cream-dark text-cocoa transition-colors text-sm" title="เปิด/ปิดเสียงเอฟเฟกต์">
+                        <span id="soundIcon">🔊</span>
+                    </button>
+                </div>
+
+                <!-- ฝั่งขวา: ระบบจับเวลา -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 bg-cream rounded-2xl p-2 border border-cream-dark">
+                    <div class="flex items-center justify-between sm:justify-start gap-2.5 px-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="timerIcon" class="text-lg">⏱️</span>
+                            <span id="timerDisplay" class="text-xl sm:text-2xl font-bold text-cocoa tabular-nums w-[3.8rem] text-center">00:30</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="timerStartPauseBtn" onclick="toggleTimer()" class="btn-pastel px-3 py-1.5 rounded-xl bg-mint hover:bg-mint-dark/60 text-mint-text text-xs sm:text-sm font-semibold">
+                                เริ่มเวลา
+                            </button>
+                            <button onclick="resetTimer()" class="btn-pastel px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-dark text-cocoa text-xs sm:text-sm font-medium border border-cream-dark" title="รีเซ็ตเวลา">
+                                ↺
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แถบ Progress Bar ของเวลา -->
+            <div class="w-full h-2.5 bg-cream-dark rounded-full overflow-hidden shadow-inner">
+                <div id="timerProgressBar" class="h-full bg-mint-dark rounded-full transition-all duration-300 ease-linear" style="width: 100%;"></div>
+            </div>
+
+            <!-- แบนเนอร์เฉลยคำตอบ (แสดงเมื่อกดเปิดทั้งหมด / เฉลย) -->
+            <div id="answerBanner" class="hidden animate-pop bg-gradient-to-r from-blush/70 via-cream to-mint/70 border-2 border-blush-dark/40 rounded-3xl px-5 py-3 text-center shadow-sm">
+                <p class="text-xs font-medium text-cocoa-light mb-0.5">เฉลยคำตอบคือ...</p>
+                <h2 id="answerTextDisplay" class="text-2xl sm:text-3xl font-bold text-cocoa tracking-wide">คำตอบ</h2>
+            </div>
+
+            <!-- กระดานเกมหลัก (Game Board Container) -->
+            <div id="boardContainer" class="relative mx-auto w-full max-w-[560px] aspect-square bg-white rounded-[2rem] p-2.5 sm:p-3.5 shadow-md border-4 border-white ring-1 ring-cream-dark overflow-hidden">
+                <!-- ภาพซ่อนอยู่ด้านหลัง -->
+                <div class="relative w-full h-full rounded-2xl overflow-hidden bg-cream-dark flex items-center justify-center">
+                    <img id="gameImage" src="" alt="ภาพปริศนา" class="w-full h-full object-contain select-none pointer-events-none" draggable="false">
+                    
+                    <!-- ตารางแผ่นป้ายปิดภาพ -->
+                    <div id="tileGrid" class="absolute inset-0 grid gap-0 p-0">
+                        <!-- แผ่นป้ายจะถูกสร้างด้วย JavaScript -->
+                    </div>
+                </div>
+
+                <!-- แจ้งเตือนหมดเวลา (ซ้อนบนกระดานแบบน่ารัก) -->
+                <div id="timeUpOverlay" class="hidden absolute inset-0 bg-cocoa/30 backdrop-blur-[2px] z-20 flex items-center justify-center p-4">
+                    <div class="bg-white rounded-3xl p-6 text-center shadow-xl max-w-xs w-full animate-pop border-2 border-blush">
+                        <div class="text-5xl mb-2">⏰</div>
+                        <h3 class="text-2xl font-bold text-blush-text mb-1">หมดเวลาแล้ว!</h3>
+                        <p class="text-sm text-cocoa-light mb-5">จะเฉลยเลยไหม หรือลองต่ออีกหน่อยดี?</p>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="dismissTimeUpAndReveal()" class="btn-pastel w-full py-2.5 rounded-2xl bg-blush text-blush-text font-semibold text-sm">
+                                ✨ เปิดทั้งหมด / เฉลย
+                            </button>
+                            <button onclick="dismissTimeUp()" class="btn-pastel w-full py-2 rounded-2xl bg-cream text-cocoa font-medium text-sm border border-cream-dark">
+                                ปิดหน้าต่างนี้
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แผงปุ่มควบคุมการเล่น -->
+            <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-cream-dark max-w-[680px] mx-auto">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="revealRandomTile()" class="btn-pastel py-3 px-3 rounded-2xl bg-mint text-mint-text font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <span>🎲</span>
+                        <span>สุ่มเปิด 1 แผ่น</span>
+                    </button>
+                    <button onclick="revealAllTiles()" class="btn-pastel py-3 px-3 rounded-2xl bg-blush text-blush-text font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <span>✨</span>
+                        <span>เปิดทั้งหมด / เฉลย</span>
+                    </button>
+                    <button onclick="coverAllTiles()" class="btn-pastel py-3 px-3 rounded-2xl bg-cream text-cocoa font-semibold text-xs sm:text-sm border border-cream-dark flex items-center justify-center gap-1.5">
+                        <span>🔄</span>
+                        <span>ปิดใหม่ทั้งหมด</span>
+                    </button>
+                    <button onclick="nextImage()" class="btn-pastel py-3 px-3 rounded-2xl bg-cocoa text-cream font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <span>ภาพถัดไป</span>
+                        <span>➜</span>
+                    </button>
+                </div>
+
+                <!-- แถบปรับขนาดตารางด่วน (Mini Quick Grid Switch) -->
+                <div class="mt-3 pt-3 border-t border-cream-dark flex items-center justify-between flex-wrap gap-2">
+                    <span class="text-xs text-cocoa-light font-medium">จำนวนแผ่นป้าย:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="changeGridSize(3)" data-grid-btn="3" class="grid-size-btn px-3 py-1 rounded-xl text-xs font-semibold transition-all bg-cream text-cocoa hover:bg-cream-dark">3×3</button>
+                        <button onclick="changeGridSize(4)" data-grid-btn="4" class="grid-size-btn px-3 py-1 rounded-xl text-xs font-semibold transition-all bg-cream text-cocoa hover:bg-cream-dark">4×4</button>
+                        <button onclick="changeGridSize(5)" data-grid-btn="5" class="grid-size-btn px-3 py-1 rounded-xl text-xs font-semibold transition-all bg-cream text-cocoa hover:bg-cream-dark">5×5</button>
+                        <button onclick="changeGridSize(6)" data-grid-btn="6" class="grid-size-btn px-3 py-1 rounded-xl text-xs font-semibold transition-all bg-cream text-cocoa hover:bg-cream-dark">6×6</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== หน้าจอจัดการภาพ & ตั้งค่า (MANAGE VIEW) ==================== -->
+        <section id="manageView" class="hidden space-y-5">
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                
+                <!-- กล่องตั้งค่าจำนวนแผ่นป้าย -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
+                    <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2 mb-3">
+                        <span>🧩</span> ตั้งค่าจำนวนแผ่นป้าย
+                    </h2>
+                    <p class="text-xs sm:text-sm text-cocoa-light mb-4">เลือกขนาดตารางที่จะใช้ปิดภาพ (สามารถสลับได้ตลอดเวลา)</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button onclick="changeGridSize(3)" data-grid-btn="3" class="grid-size-btn p-3 rounded-2xl border-2 border-cream-dark bg-cream hover:border-mint-dark transition-all text-center">
+                            <div class="text-base font-bold">3 × 3</div>
+                            <div class="text-[11px] opacity-75">9 แผ่น</div>
+                        </button>
+                        <button onclick="changeGridSize(4)" data-grid-btn="4" class="grid-size-btn p-3 rounded-2xl border-2 border-cream-dark bg-cream hover:border-mint-dark transition-all text-center">
+                            <div class="text-base font-bold">4 × 4</div>
+                            <div class="text-[11px] opacity-75">16 แผ่น</div>
+                        </button>
+                        <button onclick="changeGridSize(5)" data-grid-btn="5" class="grid-size-btn p-3 rounded-2xl border-2 border-cream-dark bg-cream hover:border-mint-dark transition-all text-center">
+                            <div class="text-base font-bold">5 × 5</div>
+                            <div class="text-[11px] opacity-75">25 แผ่น</div>
+                        </button>
+                        <button onclick="changeGridSize(6)" data-grid-btn="6" class="grid-size-btn p-3 rounded-2xl border-2 border-cream-dark bg-cream hover:border-mint-dark transition-all text-center">
+                            <div class="text-base font-bold">6 × 6</div>
+                            <div class="text-[11px] opacity-75">36 แผ่น</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กล่องตั้งค่าเวลา -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
+                    <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2 mb-3">
+                        <span>⏱️</span> ตั้งค่าเวลาต่อรอบ (วินาที)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-cocoa-light mb-4">เลือกเวลาสำเร็จรูป หรือพิมพ์จำนวนวินาทีที่ต้องการเอง</p>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <button onclick="setTimerDuration(15)" data-time-btn="15" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">15 วิ</button>
+                        <button onclick="setTimerDuration(30)" data-time-btn="30" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">30 วิ</button>
+                        <button onclick="setTimerDuration(45)" data-time-btn="45" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">45 วิ</button>
+                        <button onclick="setTimerDuration(60)" data-time-btn="60" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">60 วิ</button>
+                        <button onclick="setTimerDuration(90)" data-time-btn="90" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">90 วิ</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="customTimeInput" type="number" min="5" max="600" value="30" placeholder="เช่น 40" class="w-28 px-3.5 py-2 rounded-2xl bg-cream border border-cream-dark focus:outline-none focus:ring-2 focus:ring-mint-dark text-sm font-semibold text-cocoa text-center">
+                        <button onclick="applyCustomTime()" class="btn-pastel px-4 py-2 rounded-2xl bg-mint text-mint-text text-sm font-semibold">
+                            บันทึกเวลา
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องอัปโหลดภาพเอง -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2">
+                            <span>📸</span> เพิ่มภาพของคุณเอง
+                        </h2>
+                        <p class="text-xs sm:text-sm text-cocoa-light">อัปโหลดได้ครั้งละหลายภาพ (ระบบจะใช้ชื่อไฟล์เป็นคำตอบเบื้องต้น และแก้ไขทีหลังได้)</p>
+                    </div>
+                    <button onclick="resetSampleImages()" class="text-xs text-cocoa-light hover:text-blush-text underline underline-offset-4 self-start sm:self-center">
+                        กู้คืนภาพตัวอย่างน่ารักๆ
+                    </button>
+                </div>
+
+                <label for="imageUploadInput" class="block w-full border-2 border-dashed border-blush-dark/60 hover:border-blush-dark bg-cream/60 hover:bg-blush/20 rounded-3xl p-6 sm:p-8 text-center cursor-pointer transition-all">
+                    <div class="text-4xl mb-2">☁️</div>
+                    <div class="text-sm sm:text-base font-semibold text-cocoa mb-1">คลิกเพื่อเลือกไฟล์ภาพ หรือวางภาพที่นี่</div>
+                    <div class="text-xs text-cocoa-light">รองรับ JPG, PNG, WEBP, GIF (เลือกหลายภาพพร้อมกันได้)</div>
+                    <input id="imageUploadInput" type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)">
+                </label>
+            </div>
+
+            <!-- รายการภาพทั้งหมดในเกม -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2">
+                        <span>🗂️</span> รายการภาพทั้งหมด (<span id="listCountDisplay">4</span> ภาพ)
+                    </h2>
+                    <button onclick="clearAllImages()" class="text-xs px-3 py-1.5 rounded-xl bg-cream hover:bg-blush/40 text-blush-text font-medium transition-colors">
+                        ล้างภาพทั้งหมด
+                    </button>
+                </div>
+
+                <div id="imageListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- รายการภาพจะถูกสร้างด้วย JavaScript -->
+                </div>
+
+                <div id="emptyListState" class="hidden text-center py-10 text-cocoa-light">
+                    <div class="text-4xl mb-2">🍃</div>
+                    <p class="text-sm">ยังไม่มีภาพในเกมเลย ลองอัปโหลดภาพหรือกด "กู้คืนภาพตัวอย่างน่ารักๆ" ดูนะ</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มกลับไปเล่นเกม -->
+            <div class="flex justify-center pt-2">
+                <button onclick="switchTab('play')" class="btn-pastel px-8 py-3 rounded-2xl bg-blush text-blush-text font-bold text-sm sm:text-base flex items-center gap-2">
+                    <span>🎮</span>
+                    <span>พร้อมแล้ว ไปเล่นเกมกันเลย!</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer เล็กๆ -->
+    <footer class="text-center py-4 text-xs text-cocoa-light">
+        ภาพที่คุณอัปโหลดจะทำงานอยู่บนเครื่องของคุณเท่านั้น ไม่มีการส่งข้อมูลออกไปภายนอก
+    </footer>
+
+    <script>
+        // ==================== ข้อมูลและสถานะของเกม (State) ====================
+        let state = {
+            images: [],              // [{ id, src, answer }]
+            currentIndex: 0,         // ดัชนีภาพปัจจุบัน
+            gridSize: 4,             // ขนาดตาราง (3, 4, 5, 6)
+            revealedTiles: new Set(),// เซ็ตของหมายเลขแผ่นป้ายที่เปิดแล้ว
+            timerDuration: 30,       // เวลาต่อรอบ (วินาที)
+            timeLeft: 30,            // เวลาที่เหลืออยู่
+            timerInterval: null,     // ตัวเก็บ setInterval
+            isTimerRunning: false,   // สถานะตัวจับเวลา
+            soundEnabled: true,      // เปิด/ปิดเสียง
+            isAnswerShown: false,    // สถานะแสดงเฉลย
+        };
+
+        // สีพาสเทลสำหรับสลับบนแผ่นป้ายให้ดูน่ารักสดใส
+        const tilePalette = [
+            { bg: '#FFD6E0', text: '#8C3B50' }, // ชมพูพาสเทล
+            { bg: '#CBEFE1', text: '#25604B' }, // เขียวมิ้นต์
+            { bg: '#FCE8CC', text: '#825B2A' }, // ครีมพีช
+            { bg: '#E3D9F7', text: '#543C85' }, // ม่วงลาเวนเดอร์อ่อน
+        ];
+
+        // ==================== สร้างภาพตัวอย่าง SVG น่ารักๆ (พร้อมเล่นทันที) ====================
+        function createSampleSvgDataUri(emoji, title, bg1, bg2, accent) {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${bg1}"/>
+                        <stop offset="100%" stop-color="${bg2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="500" height="500" fill="url(#g)" rx="36"/>
+                <circle cx="95" cy="95" r="55" fill="${accent}" opacity="0.35"/>
+                <circle cx="420" cy="400" r="75" fill="${accent}" opacity="0.3"/>
+                <circle cx="410" cy="110" r="24" fill="#FFFFFF" opacity="0.6"/>
+                <circle cx="110" cy="390" r="18" fill="#FFFFFF" opacity="0.6"/>
+                <circle cx="250" cy="250" r="150" fill="#FFFFFF" opacity="0.65"/>
+                <text x="250" y="295" font-size="185" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+        }
+
+        function getDefaultSamples() {
+            return [
+                {
+                    id: 'sample-1',
+                    src: createSampleSvgDataUri('🐱', 'น้องแมว', '#FFE5EC', '#FFF3D6', '#F4A2B5'),
+                    answer: 'น้องแมว'
+                },
+                {
+                    id: 'sample-2',
+                    src: createSampleSvgDataUri('🍣', 'ซูชิ', '#D8F3DC', '#FFFDF7', '#8ED1B8'),
+                    answer: 'ซูชิ'
+                },
+                {
+                    id: 'sample-3',
+                    src: createSampleSvgDataUri('🍓', 'สตรอว์เบอร์รี', '#FFD6E0', '#FFE8D6', '#FF99AC'),
+                    answer: 'สตรอว์เบอร์รี'
+                },
+                {
+                    id: 'sample-4',
+                    src: createSampleSvgDataUri('🧁', 'คัพเค้ก', '#E8DFF5', '#FCE1E4', '#CDB4DB'),
+                    answer: 'คัพเค้ก'
+                }
+            ];
+        }
+
+        // ==================== ระบบเสียง (Tone.js) ====================
+        let synth = null;
+        function ensureAudio() {
+            if (!state.soundEnabled) return false;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function playSound(type) {
+            if (!ensureAudio()) return;
+            const now = Tone.now();
+            if (type === 'flip') {
+                synth.triggerAttackRelease('E5', '16n', now);
+            } else if (type === 'revealAll') {
+                synth.triggerAttackRelease('C5', '16n', now);
+                synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                synth.triggerAttackRelease('G5', '8n', now + 0.16);
+                synth.triggerAttackRelease('C6', '4n', now + 0.25);
+            } else if (type === 'timeUp') {
+                synth.triggerAttackRelease('A4', '8n', now);
+                synth.triggerAttackRelease('F4', '8n', now + 0.18);
+                synth.triggerAttackRelease('A4', '8n', now + 0.36);
+                synth.triggerAttackRelease('F4', '4n', now + 0.54);
+            } else if (type === 'reset') {
+                synth.triggerAttackRelease('D5', '16n', now);
+                synth.triggerAttackRelease('B4', '16n', now + 0.07);
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            showToast(state.soundEnabled ? 'เปิดเสียงเอฟเฟกต์แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
+        }
+
+        // ==================== Toast แจ้งเตือน ====================
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        // ==================== การสลับแท็บ ====================
+        function switchTab(tab) {
+            const playView = document.getElementById('playView');
+            const manageView = document.getElementById('manageView');
+            const tabPlay = document.getElementById('tabPlay');
+            const tabManage = document.getElementById('tabManage');
+
+            if (tab === 'play') {
+                playView.classList.remove('hidden');
+                manageView.classList.add('hidden');
+                tabPlay.classList.add('bg-white', 'text-cocoa', 'shadow-sm');
+                tabPlay.classList.remove('text-cocoa-light');
+                tabManage.classList.remove('bg-white', 'text-cocoa', 'shadow-sm');
+                tabManage.classList.add('text-cocoa-light');
+                renderGameBoard();
+            } else {
+                playView.classList.add('hidden');
+                manageView.classList.remove('hidden');
+                tabManage.classList.add('bg-white', 'text-cocoa', 'shadow-sm');
+                tabManage.classList.remove('text-cocoa-light');
+                tabPlay.classList.remove('bg-white', 'text-cocoa', 'shadow-sm');
+                tabPlay.classList.add('text-cocoa-light');
+                renderImageList();
+                updateGridButtonsUI();
+                updateTimePresetButtonsUI();
+            }
+        }
+
+        // ==================== ระบบกระดานเกม & แผ่นป้าย ====================
+        function renderGameBoard() {
+            const totalImages = state.images.length;
+            document.getElementById('totalImagesDisplay').textContent = totalImages;
+            document.getElementById('imageCountBadge').textContent = totalImages;
+
+            const gameImage = document.getElementById('gameImage');
+            const tileGrid = document.getElementById('tileGrid');
+
+            if (totalImages === 0) {
+                document.getElementById('currentIndexDisplay').textContent = 0;
+                gameImage.src = createSampleSvgDataUri('🖼️', 'ไม่มีภาพ', '#F7F1E5', '#FFFDF7', '#E6DCC8');
+                tileGrid.innerHTML = '';
+                document.getElementById('openedCountDisplay').textContent = 0;
+                document.getElementById('totalTilesDisplay').textContent = 0;
+                hideAnswerBanner();
+                return;
+            }
+
+            if (state.currentIndex >= totalImages) state.currentIndex = 0;
+            const currentItem = state.images[state.currentIndex];
+            document.getElementById('currentIndexDisplay').textContent = state.currentIndex + 1;
+            gameImage.src = currentItem.src;
+
+            // สร้างตารางแผ่นป้าย
+            const totalTiles = state.gridSize * state.gridSize;
+            tileGrid.style.gridTemplateColumns = `repeat(${state.gridSize}, minmax(0, 1fr))`;
+            tileGrid.style.gridTemplateRows = `repeat(${state.gridSize}, minmax(0, 1fr))`;
+            tileGrid.innerHTML = '';
+
+            // ปรับขนาดตัวเลขให้พอดีกับจำนวนช่อง
+            let fontSizeClass = 'text-xl sm:text-2xl';
+            if (state.gridSize === 4) fontSizeClass = 'text-lg sm:text-xl';
+            if (state.gridSize === 5) fontSizeClass = 'text-base sm:text-lg';
+            if (state.gridSize === 6) fontSizeClass = 'text-sm sm:text-base';
+
+            for (let i = 0; i < totalTiles; i++) {
+                const row = Math.floor(i / state.gridSize);
+                const col = i % state.gridSize;
+                const color = tilePalette[(row + col) % tilePalette.length];
+
+                const wrapper = document.createElement('button');
+                wrapper.type = 'button';
+                wrapper.className = 'tile-wrapper w-full h-full focus:outline-none';
+                wrapper.setAttribute('aria-label', `เปิดแผ่นป้ายหมายเลข ${i + 1}`);
+                if (state.revealedTiles.has(i)) {
+                    wrapper.classList.add('revealed');
+                }
+
+                wrapper.onclick = () => revealTile(i);
+
+                const inner = document.createElement('div');
+                inner.className = 'tile-inner';
+
+                const face = document.createElement('div');
+                face.className = `tile-face font-bold ${fontSizeClass}`;
+                face.style.backgroundColor = color.bg;
+                face.style.color = color.text;
+                face.textContent = i + 1;
+
+                inner.appendChild(face);
+                wrapper.appendChild(inner);
+                tileGrid.appendChild(wrapper);
+            }
+
+            updateOpenedCounter();
+            updateGridButtonsUI();
+        }
+
+        function updateOpenedCounter() {
+            const totalTiles = state.gridSize * state.gridSize;
+            document.getElementById('openedCountDisplay').textContent = state.revealedTiles.size;
+            document.getElementById('totalTilesDisplay').textContent = totalTiles;
+        }
+
+        function revealTile(index) {
+            if (state.images.length === 0) return;
+            if (state.revealedTiles.has(index)) return;
+
+            state.revealedTiles.add(index);
+            const tileGrid = document.getElementById('tileGrid');
+            const tileEl = tileGrid.children[index];
+            if (tileEl) {
+                tileEl.classList.add('revealed');
+            }
+            playSound('flip');
+            updateOpenedCounter();
+
+            // ถ้าเปิดครบทุกแผ่นแล้ว ให้โชว์เฉลยอัตโนมัติ
+            if (state.revealedTiles.size === state.gridSize * state.gridSize) {
+                showAnswerBanner();
+                pauseTimer();
+            }
+        }
+
+        function revealRandomTile() {
+            if (state.images.length === 0) return;
+            const totalTiles = state.gridSize * state.gridSize;
+            const closed = [];
+            for (let i = 0; i < totalTiles; i++) {
+                if (!state.revealedTiles.has(i)) closed.push(i);
+            }
+            if (closed.length === 0) {
+                showToast('เปิดครบทุกแผ่นแล้วจ้า ✨');
+                return;
+            }
+            const randomIndex = closed[Math.floor(Math.random() * closed.length)];
+            revealTile(randomIndex);
+        }
+
+        function revealAllTiles() {
+            if (state.images.length === 0) return;
+            const totalTiles = state.gridSize * state.gridSize;
+            const tileGrid = document.getElementById('tileGrid');
+            for (let i = 0; i < totalTiles; i++) {
+                state.revealedTiles.add(i);
+                if (tileGrid.children[i]) {
+                    tileGrid.children[i].classList.add('revealed');
+                }
+            }
+            updateOpenedCounter();
+            showAnswerBanner();
+            pauseTimer();
+            playSound('revealAll');
+        }
+
+        function coverAllTiles() {
+            state.revealedTiles.clear();
+            const tileGrid = document.getElementById('tileGrid');
+            for (let i = 0; i < tileGrid.children.length; i++) {
+                tileGrid.children[i].classList.remove('revealed');
+            }
+            updateOpenedCounter();
+            hideAnswerBanner();
+            playSound('reset');
+        }
+
+        function showAnswerBanner() {
+            if (state.images.length === 0) return;
+            const answer = state.images[state.currentIndex].answer || 'ไม่ได้ระบุคำตอบ';
+            document.getElementById('answerTextDisplay').textContent = answer;
+            document.getElementById('answerBanner').classList.remove('hidden');
+            state.isAnswerShown = true;
+        }
+
+        function hideAnswerBanner() {
+            document.getElementById('answerBanner').classList.add('hidden');
+            state.isAnswerShown = false;
+        }
+
+        function nextImage() {
+            if (state.images.length === 0) return;
+            state.currentIndex = (state.currentIndex + 1) % state.images.length;
+            state.revealedTiles.clear();
+            hideAnswerBanner();
+            dismissTimeUp();
+            resetTimer();
+            renderGameBoard();
+            playSound('reset');
+        }
+
+        function selectImageToPlay(index) {
+            state.currentIndex = index;
+            state.revealedTiles.clear();
+            hideAnswerBanner();
+            dismissTimeUp();
+            resetTimer();
+            switchTab('play');
+        }
+
+        // ==================== ตั้งค่าขนาดตาราง ====================
+        function changeGridSize(size) {
+            state.gridSize = size;
+            state.revealedTiles.clear();
+            hideAnswerBanner();
+            updateGridButtonsUI();
+            renderGameBoard();
+            showToast(`ปรับเป็น ${size}×${size} (${size * size} แผ่น) แล้ว`);
+        }
+
+        function updateGridButtonsUI() {
+            const buttons = document.querySelectorAll('.grid-size-btn');
+            buttons.forEach(btn => {
+                const btnSize = parseInt(btn.getAttribute('data-grid-btn'), 10);
+                if (btnSize === state.gridSize) {
+                    btn.classList.add('bg-mint', 'text-mint-text', 'border-mint-dark');
+                    btn.classList.remove('bg-cream', 'text-cocoa', 'border-cream-dark');
+                } else {
+                    btn.classList.remove('bg-mint', 'text-mint-text', 'border-mint-dark');
+                    btn.classList.add('bg-cream', 'text-cocoa', 'border-cream-dark');
+                }
+            });
+        }
+
+        // ==================== ระบบจับเวลา ====================
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateTimerUI() {
+            const display = document.getElementById('timerDisplay');
+            const bar = document.getElementById('timerProgressBar');
+            const btn = document.getElementById('timerStartPauseBtn');
+
+            display.textContent = formatTime(state.timeLeft);
+            const pct = state.timerDuration > 0 ? (state.timeLeft / state.timerDuration) * 100 : 0;
+            bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+
+            // เปลี่ยนสีแถบเวลาเมื่อใกล้หมด
+            if (pct <= 25) {
+                bar.className = 'h-full bg-blush-dark rounded-full transition-all duration-300 ease-linear';
+                display.classList.add('text-blush-text');
+                display.classList.remove('text-cocoa');
+            } else {
+                bar.className = 'h-full bg-mint-dark rounded-full transition-all duration-300 ease-linear';
+                display.classList.remove('text-blush-text');
+                display.classList.add('text-cocoa');
+            }
+
+            if (state.isTimerRunning) {
+                btn.textContent = 'หยุดชั่วคราว';
+                btn.className = 'btn-pastel px-3 py-1.5 rounded-xl bg-blush text-blush-text text-xs sm:text-sm font-semibold';
+            } else {
+                btn.textContent = state.timeLeft < state.timerDuration && state.timeLeft > 0 ? 'เล่นต่อ' : 'เริ่มเวลา';
+                btn.className = 'btn-pastel px-3 py-1.5 rounded-xl bg-mint text-mint-text text-xs sm:text-sm font-semibold';
+            }
+        }
+
+        function toggleTimer() {
+            if (state.isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (state.timeLeft <= 0) {
+                state.timeLeft = state.timerDuration;
+            }
+            state.isTimerRunning = true;
+            updateTimerUI();
+            clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                updateTimerUI();
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    state.isTimerRunning = false;
+                    updateTimerUI();
+                    triggerTimeUp();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(state.timerInterval);
+            state.isTimerRunning = false;
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            clearInterval(state.timerInterval);
+            state.isTimerRunning = false;
+            state.timeLeft = state.timerDuration;
+            dismissTimeUp();
+            updateTimerUI();
+        }
+
+        function triggerTimeUp() {
+            playSound('timeUp');
+            const board = document.getElementById('boardContainer');
+            board.classList.remove('animate-shake');
+            void board.offsetWidth; // trigger reflow
+            board.classList.add('animate-shake');
+            document.getElementById('timeUpOverlay').classList.remove('hidden');
+        }
+
+        function dismissTimeUp() {
+            document.getElementById('timeUpOverlay').classList.add('hidden');
+        }
+
+        function dismissTimeUpAndReveal() {
+            dismissTimeUp();
+            revealAllTiles();
+        }
+
+        function setTimerDuration(seconds) {
+            state.timerDuration = seconds;
+            state.timeLeft = seconds;
+            document.getElementById('customTimeInput').value = seconds;
+            pauseTimer();
+            updateTimePresetButtonsUI();
+            showToast(`ตั้งเวลาเป็น ${seconds} วินาทีแล้ว`);
+        }
+
+        function applyCustomTime() {
+            const val = parseInt(document.getElementById('customTimeInput').value, 10);
+            if (isNaN(val) || val < 5 || val > 600) {
+                showToast('กรุณากรอกเวลาระหว่าง 5 - 600 วินาที');
+                return;
+            }
+            setTimerDuration(val);
+        }
+
+        function updateTimePresetButtonsUI() {
+            document.querySelectorAll('.time-preset-btn').forEach(btn => {
+                const sec = parseInt(btn.getAttribute('data-time-btn'), 10);
+                if (sec === state.timerDuration) {
+                    btn.classList.add('bg-mint', 'text-mint-text', 'border-mint-dark');
+                    btn.classList.remove('bg-cream', 'text-cocoa', 'border-cream-dark');
+                } else {
+                    btn.classList.remove('bg-mint', 'text-mint-text', 'border-mint-dark');
+                    btn.classList.add('bg-cream', 'text-cocoa', 'border-cream-dark');
+                }
+            });
+        }
+
+        // ==================== จัดการอัปโหลดภาพ & รายการภาพ ====================
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            let loadedCount = 0;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    // ตัดนามสกุลไฟล์มาเป็นคำตอบเริ่มต้น
+                    const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+                    state.images.push({
+                        id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                        src: e.target.result,
+                        answer: cleanName || 'คำตอบ'
+                    });
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        updateBadgeAndCounts();
+                        renderImageList();
+                        showToast(`เพิ่มภาพสำเร็จ ${loadedCount} ภาพ!`);
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateBadgeAndCounts() {
+            document.getElementById('imageCountBadge').textContent = state.images.length;
+            document.getElementById('listCountDisplay').textContent = state.images.length;
+            document.getElementById('totalImagesDisplay').textContent = state.images.length;
+        }
+
+        function renderImageList() {
+            const container = document.getElementById('imageListContainer');
+            const emptyState = document.getElementById('emptyListState');
+            updateBadgeAndCounts();
+
+            if (state.images.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = '';
+
+            state.images.forEach((item, index) => {
+                const isActive = index === state.currentIndex;
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-3 border-2 transition-all flex gap-3 items-center ${isActive ? 'border-mint-dark bg-mint/20' : 'border-cream-dark bg-cream/60'}`;
+
+                card.innerHTML = `
+                    <img src="${item.src}" alt="${escapeHtml(item.answer)}" class="w-16 h-16 rounded-xl object-cover bg-white border border-cream-dark shrink-0">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-semibold text-cocoa-light">ภาพที่ ${index + 1}</span>
+                            ${isActive ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-mint text-mint-text font-semibold">กำลังเล่น</span>' : ''}
+                        </div>
+                        <input type="text" value="${escapeHtml(item.answer)}" onchange="updateImageAnswer(${index}, this.value)" placeholder="พิมพ์คำตอบ..." class="w-full px-2.5 py-1 rounded-xl bg-white border border-cream-dark text-xs font-medium text-cocoa focus:outline-none focus:ring-2 focus:ring-blush-dark">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="selectImageToPlay(${index})" class="text-[11px] px-2.5 py-1 rounded-lg bg-mint text-mint-text font-semibold hover:opacity-90">
+                                เล่นภาพนี้
+                            </button>
+                            <button onclick="deleteImage(${index})" class="text-[11px] px-2.5 py-1 rounded-lg bg-white text-blush-text border border-blush hover:bg-blush/30 font-medium">
+                                ลบ
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function updateImageAnswer(index, value) {
+            if (!state.images[index]) return;
+            state.images[index].answer = value.trim() || 'คำตอบ';
+            showToast('บันทึกคำตอบแล้ว');
+        }
+
+        function deleteImage(index) {
+            state.images.splice(index, 1);
+            if (state.currentIndex >= state.images.length) {
+                state.currentIndex = Math.max(0, state.images.length - 1);
+            }
+            renderImageList();
+            showToast('ลบภาพเรียบร้อยแล้ว');
+        }
+
+        function clearAllImages() {
+            state.images = [];
+            state.currentIndex = 0;
+            state.revealedTiles.clear();
+            renderImageList();
+            showToast('ล้างรายการภาพทั้งหมดแล้ว');
+        }
+
+        function resetSampleImages() {
+            state.images = getDefaultSamples();
+            state.currentIndex = 0;
+            state.revealedTiles.clear();
+            renderImageList();
+            showToast('กู้คืนภาพตัวอย่างน่ารักๆ แล้ว ✨');
+        }
+
+        // ==================== เริ่มต้นใช้งานเมื่อโหลดหน้าเว็บ ====================
+        window.onload = function () {
+            state.images = getDefaultSamples();
+            updateTimerUI();
+            updateGridButtonsUI();
+            updateTimePresetButtonsUI();
+            renderGameBoard();
+        };
+    </script>
+</body>
+</html>
