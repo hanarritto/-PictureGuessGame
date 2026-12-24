@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>อัปโหลดรูปส่วนกลาง - Picture Guess Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px;">
+  <h2>หน้าอัปโหลดรูปส่วนกลาง</h2>
+  <p>อัปโหลดแล้วเก็บไว้ที่ Storage ส่วนกลาง เพื่อให้หน้าเล่นเกมทุกเครื่องดึงชุดเดียวกัน</p>
+
+  <label>คำตอบของภาพ:
+    <input id="answerInput" type="text" placeholder="เช่น แซลม่อนย่าง" />
+  </label>
+  <br /><br />
+  <input id="fileInput" type="file" accept="image/*" />
+  <button id="uploadBtn" type="button">อัปโหลดขึ้นส่วนกลาง</button>
+  <p id="status"></p>
+
+  <script>
+    const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+    const BUCKET = "guess-images";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    document.getElementById("uploadBtn").addEventListener("click", async () => {
+      const file = document.getElementById("fileInput").files?.[0];
+      const answer = document.getElementById("answerInput").value.trim();
+      const status = document.getElementById("status");
+      if (!file) return (status.textContent = "กรุณาเลือกรูปก่อน");
+
+      const filePath = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+      const { error } = await sb.storage.from(BUCKET).upload(filePath, file);
+      if (error) return (status.textContent = "อัปโหลดไม่สำเร็จ: " + error.message);
+
+      const { data } = sb.storage.from(BUCKET).getPublicUrl(filePath);
+      await sb.from("game_images").insert({ image_url: data.publicUrl, answer });
+      status.textContent = "อัปโหลดสำเร็จ! ทุกเครื่องจะเห็นรูปนี้ในเกม";
+    });
+  </script>
+</body>
+</html>
