@@ -168,7 +168,7 @@
                 <button id="tabManage" onclick="switchTab('manage')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-cocoa-light hover:text-cocoa flex items-center gap-1.5">
                     <span>⚙️</span>
                     <span>จัดการภาพ & ตั้งค่า</span>
-                    <span id="imageCountBadge" class="bg-blush text-blush-text text-[10px] px-1.5 py-0.5 rounded-full font-bold">13</span>
+                    <span id="imageCountBadge" class="bg-blush text-blush-text text-[10px] px-1.5 py-0.5 rounded-full font-bold">27</span>
                 </button>
             </div>
         </div>
@@ -196,7 +196,7 @@
                     <div class="flex items-center gap-2 bg-cream-dark px-3 py-1.5 rounded-2xl">
                         <span class="text-sm">🖼️</span>
                         <span class="text-xs sm:text-sm font-semibold text-cocoa">
-                            ภาพที่ <span id="currentIndexDisplay">1</span>/<span id="totalImagesDisplay">13</span>
+                            ภาพที่ <span id="currentIndexDisplay">1</span>/<span id="totalImagesDisplay">27</span>
                         </span>
                     </div>
 
@@ -367,7 +367,7 @@
                         <p class="text-xs sm:text-sm text-cocoa-light">อัปโหลดได้ครั้งละหลายภาพ (ระบบจะใช้ชื่อไฟล์เป็นคำตอบเบื้องต้น และแก้ไขทีหลังได้)</p>
                     </div>
                     <button onclick="resetSampleImages()" class="text-xs text-cocoa-light hover:text-blush-text underline underline-offset-4 self-start sm:self-center">
-                        กู้คืนชุดภาพหลัก (1–13)
+                        กู้คืนชุดภาพหลัก (1–27)
                     </button>
                 </div>
 
@@ -383,7 +383,7 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2">
-                        <span>🗂️</span> รายการภาพทั้งหมด (<span id="listCountDisplay">13</span> ภาพ)
+                        <span>🗂️</span> รายการภาพทั้งหมด (<span id="listCountDisplay">27</span> ภาพ)
                     </h2>
                     <button onclick="clearAllImages()" class="text-xs px-3 py-1.5 rounded-xl bg-cream hover:bg-blush/40 text-blush-text font-medium transition-colors">
                         ล้างภาพทั้งหมด
@@ -394,7 +394,7 @@
 
                 <div id="emptyListState" class="hidden text-center py-10 text-cocoa-light">
                     <div class="text-4xl mb-2">🍃</div>
-                    <p class="text-sm">ยังไม่มีภาพในเกมเลย ลองอัปโหลดภาพหรือกด "กู้คืนชุดภาพหลัก (1–13)" ดูนะ</p>
+                    <p class="text-sm">ยังไม่มีภาพในเกมเลย ลองอัปโหลดภาพหรือกด "กู้คืนชุดภาพหลัก (1–27)" ดูนะ</p>
                 </div>
             </div>
 
@@ -431,20 +431,20 @@
             { id: '10', src: './10.jpeg', answer: 'Abi Ismail-lutfi Japakiya' },
             { id: '11', src: './11.jpeg', answer: 'Ajarn Suaida Benea' },
             { id: '12', src: './12.jpeg', answer: 'MR.Ridwan' },
-            { id: '13', src: './13.jpeg', answer: 'MR.Rifhan Yanya' }
-            { id: '14', src: './14.jpg', answer: 'fatoni giving space' },
-            { id: '15', src: './15.jpg', answer: 'Science lab' }
-            { id: '16', src: './16.jpg', answer: 'Studio room' },
-            { id: '17', src: './17.jpg', answer: '500 Room' }
-            { id: '18', src: './18.jpg', answer: 'te-or/kopi-or' },
-            { id: '19', src: './19.jpg', answer: 'Masjid Haramain' }
-            { id: '20', src: './20.jpg', answer: 'Science  Building},
-            { id: '21', src: './21.jpg', answer: 'Islam Building' }
-            { id: '22', src: './22.jpg', answer: 'Graduate School Building' },
-            { id: '23', src: './23.jpg', answer: 'Chaloem Phrakiat Building' }
+            { id: '13', src: './13.jpeg', answer: 'MR.Rifhan Yanya' },
+            { id: '14', src: './14.jpg',  answer: 'fatoni giving space' },
+            { id: '15', src: './15.jpg',  answer: 'Science lab' },
+            { id: '16', src: './16.jpg',  answer: 'Studio room' },
+            { id: '17', src: './17.jpg',  answer: '500 Room' },
+            { id: '18', src: './18.jpg',  answer: 'te-or/kopi-or' },
+            { id: '19', src: './19.jpg',  answer: 'Masjid Haramain' },
+            { id: '20', src: './20.jpg',  answer: 'Science  Building' },
+            { id: '21', src: './21.jpg',  answer: 'Islam Building' },
+            { id: '22', src: './22.jpg',  answer: 'Graduate School Building' },
+            { id: '23', src: './23.jpg',  answer: 'Chaloem Phrakiat Building' },
             { id: '24', src: './24.jpeg', answer: 'Food science room' },
-            { id: '25', src: './25.jpg', answer: 'Wan Muhamad Nor Matha' }
-            { id: '26', src: './26.jpg', answer: 'MS.Kusaleen Denudom' },
+            { id: '25', src: './25.jpg',  answer: 'Wan Muhamad Nor Matha' },
+            { id: '26', src: './26.jpg',  answer: 'MS.Kusaleen Denudom' },
             { id: '27', src: './27.jpeg', answer: 'The Wan Muhamad Nor Matha Hall' }
         ];
 
@@ -1000,7 +1000,7 @@
             state.currentIndex = 0;
             state.revealedTiles.clear();
             renderImageList();
-            showToast('กู้คืนชุดภาพหลัก (1–13) แล้ว ✨');
+            showToast('กู้คืนชุดภาพหลัก (1–27) แล้ว ✨');
         }
 
         // ==================== เริ่มต้นใช้งานเมื่อโหลดหน้าเว็บ ====================
