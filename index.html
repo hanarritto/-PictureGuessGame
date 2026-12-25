@@ -88,34 +88,6 @@
             filter: brightness(0.97);
         }
 
-        .tile-wrapper.revealed .tile-inner {
-            transform: rotateY(180deg) scale(0.85);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .tile-face {
-            position: absolute;
-            inset: 0;
-            backface-visibility: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 0.75rem;
-            box-shadow: 0 3px 0 rgba(92, 77, 71, 0.12);
-            transition: transform 0.15s ease, filter 0.15s ease;
-        }
-
-        .tile-wrapper:not(.revealed):hover .tile-face {
-            filter: brightness(1.03);
-            transform: translateY(-2px);
-        }
-
-        .tile-wrapper:not(.revealed):active .tile-face {
-            transform: translateY(1px);
-            box-shadow: 0 1px 0 rgba(92, 77, 71, 0.12);
-        }
-
         /* แอนิเมชันเขย่าเมื่อหมดเวลา */
         @keyframes softShake {
             0%, 100% { transform: translateX(0); }
@@ -196,13 +168,13 @@
                 <button id="tabManage" onclick="switchTab('manage')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-cocoa-light hover:text-cocoa flex items-center gap-1.5">
                     <span>⚙️</span>
                     <span>จัดการภาพ & ตั้งค่า</span>
-                    <span id="imageCountBadge" class="bg-blush text-blush-text text-[10px] px-1.5 py-0.5 rounded-full font-bold">4</span>
+                    <span id="imageCountBadge" class="bg-blush text-blush-text text-[10px] px-1.5 py-0.5 rounded-full font-bold">13</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- กล่องข้อความแจ้งเตือน (Toast Notification) แทน alert() -->
+    <!-- กล่องข้อความแจ้งเตือน (Toast Notification) -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
         <div id="toastContent" class="bg-cocoa text-cream px-5 py-2.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2">
             <span>✨</span>
@@ -216,7 +188,7 @@
         <!-- ==================== หน้าจอเล่นเกม (PLAY VIEW) ==================== -->
         <section id="playView" class="space-y-4">
 
-            <!-- แถบสถานะ: ภาพที่เท่าไหร่ + นับแผ่นป้าย + จับเวลา -->
+            <!-- แถบสถานะ: ภาพที่เท่าไหร่ + นับแผ่นป้าย + จับเวลารวม -->
             <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-cream-dark flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                 
                 <!-- ฝั่งซ้าย: ข้อมูลข้อปัจจุบัน & จำนวนแผ่นที่เปิด -->
@@ -224,7 +196,7 @@
                     <div class="flex items-center gap-2 bg-cream-dark px-3 py-1.5 rounded-2xl">
                         <span class="text-sm">🖼️</span>
                         <span class="text-xs sm:text-sm font-semibold text-cocoa">
-                            ภาพที่ <span id="currentIndexDisplay">1</span>/<span id="totalImagesDisplay">4</span>
+                            ภาพที่ <span id="currentIndexDisplay">1</span>/<span id="totalImagesDisplay">13</span>
                         </span>
                     </div>
 
@@ -241,18 +213,18 @@
                     </button>
                 </div>
 
-                <!-- ฝั่งขวา: ระบบจับเวลา -->
+                <!-- ฝั่งขวา: ระบบจับเวลารวมทั้งเกม -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 bg-cream rounded-2xl p-2 border border-cream-dark">
                     <div class="flex items-center justify-between sm:justify-start gap-2.5 px-1">
                         <div class="flex items-center gap-1.5">
                             <span id="timerIcon" class="text-lg">⏱️</span>
-                            <span id="timerDisplay" class="text-xl sm:text-2xl font-bold text-cocoa tabular-nums w-[3.8rem] text-center">00:30</span>
+                            <span id="timerDisplay" class="text-xl sm:text-2xl font-bold text-cocoa tabular-nums w-[4.8rem] text-center">40:00</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button id="timerStartPauseBtn" onclick="toggleTimer()" class="btn-pastel px-3 py-1.5 rounded-xl bg-mint hover:bg-mint-dark/60 text-mint-text text-xs sm:text-sm font-semibold">
                                 เริ่มเวลา
                             </button>
-                            <button onclick="resetTimer()" class="btn-pastel px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-dark text-cocoa text-xs sm:text-sm font-medium border border-cream-dark" title="รีเซ็ตเวลา">
+                            <button onclick="resetTimer()" class="btn-pastel px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream-dark text-cocoa text-xs sm:text-sm font-medium border border-cream-dark" title="รีเซ็ตเวลารวม">
                                 ↺
                             </button>
                         </div>
@@ -265,25 +237,22 @@
                 <div id="timerProgressBar" class="h-full bg-mint-dark rounded-full transition-all duration-300 ease-linear" style="width: 100%;"></div>
             </div>
 
-            <!-- แบนเนอร์เฉลยคำตอบ (แสดงเมื่อกดเปิดทั้งหมด / เฉลย) -->
+            <!-- แบนเนอร์เฉลยคำตอบ -->
             <div id="answerBanner" class="hidden animate-pop bg-gradient-to-r from-blush/70 via-cream to-mint/70 border-2 border-blush-dark/40 rounded-3xl px-5 py-3 text-center shadow-sm">
                 <p class="text-xs font-medium text-cocoa-light mb-0.5">เฉลยคำตอบคือ...</p>
                 <h2 id="answerTextDisplay" class="text-2xl sm:text-3xl font-bold text-cocoa tracking-wide">คำตอบ</h2>
             </div>
 
-            <!-- กระดานเกมหลัก (Game Board Container) -->
+            <!-- กระดานเกมหลัก -->
             <div id="boardContainer" class="relative mx-auto w-full max-w-[560px] aspect-square bg-white rounded-[2rem] p-2.5 sm:p-3.5 shadow-md border-4 border-white ring-1 ring-cream-dark overflow-hidden">
-                <!-- ภาพซ่อนอยู่ด้านหลัง -->
                 <div class="relative w-full h-full rounded-2xl overflow-hidden bg-cream-dark flex items-center justify-center">
                     <img id="gameImage" src="" alt="ภาพปริศนา" class="w-full h-full object-contain select-none pointer-events-none" draggable="false">
                     
                     <!-- ตารางแผ่นป้ายปิดภาพ -->
-                    <div id="tileGrid" class="absolute inset-0 grid gap-0 p-0">
-                        <!-- แผ่นป้ายจะถูกสร้างด้วย JavaScript -->
-                    </div>
+                    <div id="tileGrid" class="absolute inset-0 grid gap-0 p-0"></div>
                 </div>
 
-                <!-- แจ้งเตือนหมดเวลา (ซ้อนบนกระดานแบบน่ารัก) -->
+                <!-- แจ้งเตือนหมดเวลา -->
                 <div id="timeUpOverlay" class="hidden absolute inset-0 bg-cocoa/30 backdrop-blur-[2px] z-20 flex items-center justify-center p-4">
                     <div class="bg-white rounded-3xl p-6 text-center shadow-xl max-w-xs w-full animate-pop border-2 border-blush">
                         <div class="text-5xl mb-2">⏰</div>
@@ -322,7 +291,7 @@
                     </button>
                 </div>
 
-                <!-- แถบปรับขนาดตารางด่วน (Mini Quick Grid Switch) -->
+                <!-- แถบปรับขนาดตารางด่วน -->
                 <div class="mt-3 pt-3 border-t border-cream-dark flex items-center justify-between flex-wrap gap-2">
                     <span class="text-xs text-cocoa-light font-medium">จำนวนแผ่นป้าย:</span>
                     <div class="flex items-center gap-1.5">
@@ -366,21 +335,21 @@
                     </div>
                 </div>
 
-                <!-- กล่องตั้งค่าเวลา -->
+                <!-- กล่องตั้งค่าเวลารวมทั้งเกม -->
                 <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
                     <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2 mb-3">
-                        <span>⏱️</span> ตั้งค่าเวลาต่อรอบ (วินาที)
+                        <span>⏱️</span> ตั้งค่าเวลารวมทั้งเกม (นาที)
                     </h2>
-                    <p class="text-xs sm:text-sm text-cocoa-light mb-4">เลือกเวลาสำเร็จรูป หรือพิมพ์จำนวนวินาทีที่ต้องการเอง</p>
+                    <p class="text-xs sm:text-sm text-cocoa-light mb-4">นับต่อเนื่องทุกภาพโดยไม่รีเซ็ตเมื่อเปลี่ยนข้อ เลือกสำเร็จรูปหรือพิมพ์เองได้</p>
                     <div class="flex flex-wrap gap-2 mb-3">
-                        <button onclick="setTimerDuration(15)" data-time-btn="15" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">15 วิ</button>
-                        <button onclick="setTimerDuration(30)" data-time-btn="30" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">30 วิ</button>
-                        <button onclick="setTimerDuration(45)" data-time-btn="45" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">45 วิ</button>
-                        <button onclick="setTimerDuration(60)" data-time-btn="60" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">60 วิ</button>
-                        <button onclick="setTimerDuration(90)" data-time-btn="90" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">90 วิ</button>
+                        <button onclick="setTimerMinutes(15)" data-time-btn="15" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">15 นาที</button>
+                        <button onclick="setTimerMinutes(30)" data-time-btn="30" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">30 นาที</button>
+                        <button onclick="setTimerMinutes(40)" data-time-btn="40" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">40 นาที</button>
+                        <button onclick="setTimerMinutes(60)" data-time-btn="60" class="time-preset-btn btn-pastel px-4 py-2 rounded-2xl bg-cream text-cocoa text-sm font-semibold border border-cream-dark">60 นาที</button>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input id="customTimeInput" type="number" min="5" max="600" value="30" placeholder="เช่น 40" class="w-28 px-3.5 py-2 rounded-2xl bg-cream border border-cream-dark focus:outline-none focus:ring-2 focus:ring-mint-dark text-sm font-semibold text-cocoa text-center">
+                        <input id="customTimeInput" type="number" min="1" max="180" value="40" placeholder="นาที" class="w-28 px-3.5 py-2 rounded-2xl bg-cream border border-cream-dark focus:outline-none focus:ring-2 focus:ring-mint-dark text-sm font-semibold text-cocoa text-center">
+                        <span class="text-xs text-cocoa-light">นาที</span>
                         <button onclick="applyCustomTime()" class="btn-pastel px-4 py-2 rounded-2xl bg-mint text-mint-text text-sm font-semibold">
                             บันทึกเวลา
                         </button>
@@ -398,14 +367,14 @@
                         <p class="text-xs sm:text-sm text-cocoa-light">อัปโหลดได้ครั้งละหลายภาพ (ระบบจะใช้ชื่อไฟล์เป็นคำตอบเบื้องต้น และแก้ไขทีหลังได้)</p>
                     </div>
                     <button onclick="resetSampleImages()" class="text-xs text-cocoa-light hover:text-blush-text underline underline-offset-4 self-start sm:self-center">
-                        กู้คืนภาพตัวอย่างน่ารักๆ
+                        กู้คืนชุดภาพหลัก (1–13)
                     </button>
                 </div>
 
                 <label for="imageUploadInput" class="block w-full border-2 border-dashed border-blush-dark/60 hover:border-blush-dark bg-cream/60 hover:bg-blush/20 rounded-3xl p-6 sm:p-8 text-center cursor-pointer transition-all">
                     <div class="text-4xl mb-2">☁️</div>
                     <div class="text-sm sm:text-base font-semibold text-cocoa mb-1">คลิกเพื่อเลือกไฟล์ภาพ หรือวางภาพที่นี่</div>
-                    <div class="text-xs text-cocoa-light">รองรับ JPG, PNG, WEBP, GIF (เลือกหลายภาพพร้อมกันได้)</div>
+                    <div class="text-xs text-cocoa-light">รองรับ JPG, JPEG, PNG, WEBP, GIF (เลือกหลายภาพพร้อมกันได้)</div>
                     <input id="imageUploadInput" type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)">
                 </label>
             </div>
@@ -414,20 +383,18 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-dark">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-2">
-                        <span>🗂️</span> รายการภาพทั้งหมด (<span id="listCountDisplay">4</span> ภาพ)
+                        <span>🗂️</span> รายการภาพทั้งหมด (<span id="listCountDisplay">13</span> ภาพ)
                     </h2>
                     <button onclick="clearAllImages()" class="text-xs px-3 py-1.5 rounded-xl bg-cream hover:bg-blush/40 text-blush-text font-medium transition-colors">
                         ล้างภาพทั้งหมด
                     </button>
                 </div>
 
-                <div id="imageListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    <!-- รายการภาพจะถูกสร้างด้วย JavaScript -->
-                </div>
+                <div id="imageListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
                 <div id="emptyListState" class="hidden text-center py-10 text-cocoa-light">
                     <div class="text-4xl mb-2">🍃</div>
-                    <p class="text-sm">ยังไม่มีภาพในเกมเลย ลองอัปโหลดภาพหรือกด "กู้คืนภาพตัวอย่างน่ารักๆ" ดูนะ</p>
+                    <p class="text-sm">ยังไม่มีภาพในเกมเลย ลองอัปโหลดภาพหรือกด "กู้คืนชุดภาพหลัก (1–13)" ดูนะ</p>
                 </div>
             </div>
 
@@ -444,34 +411,50 @@
 
     <!-- Footer เล็กๆ -->
     <footer class="text-center py-4 text-xs text-cocoa-light">
-        ภาพที่คุณอัปโหลดจะทำงานอยู่บนเครื่องของคุณเท่านั้น ไม่มีการส่งข้อมูลออกไปภายนอก
+        ชุดภาพหลักโหลดจากไฟล์ใน repository ของคุณ • ภาพที่อัปโหลดเพิ่มอยู่บนเครื่องของคุณเท่านั้น
     </footer>
 
     <script>
         // ==================== ข้อมูลและสถานะของเกม (State) ====================
+        const TOTAL_GAME_SECONDS = 40 * 60; // 40 นาที = 2400 วินาที
+
+        const defaultImages = [
+            { id: '1',  src: './1.jpeg',  answer: 'Ajarn Iffah' },
+            { id: '2',  src: './2.jpeg',  answer: 'Ajarn Anas' },
+            { id: '3',  src: './3.jpeg',  answer: 'Ajarn Sareef' },
+            { id: '4',  src: './4.jpeg',  answer: 'Ajarn Fauzan Mapa' },
+            { id: '5',  src: './5.jpeg',  answer: 'Ajarn Mafaizu Jewea' },
+            { id: '6',  src: './6.jpeg',  answer: 'MR.Afitree' },
+            { id: '7',  src: './7.jpeg',  answer: 'Ajarn Zakee' },
+            { id: '8',  src: './8.jpeg',  answer: 'MR.Heng' },
+            { id: '9',  src: './9.jpeg',  answer: 'Ajarn Aneesa' },
+            { id: '10', src: './10.jpeg', answer: 'Abi Ismail-lutfi Japakiya' },
+            { id: '11', src: './11.jpeg', answer: 'Ajarn Suaida Benea' },
+            { id: '12', src: './12.jpeg', answer: 'MR.Ridwan' },
+            { id: '13', src: './13.jpeg', answer: 'MR.Rifhan Yanya' }
+        ];
+
         let state = {
             images: [],              // [{ id, src, answer }]
             currentIndex: 0,         // ดัชนีภาพปัจจุบัน
             gridSize: 4,             // ขนาดตาราง (3, 4, 5, 6)
             revealedTiles: new Set(),// เซ็ตของหมายเลขแผ่นป้ายที่เปิดแล้ว
-            timerDuration: 30,       // เวลาต่อรอบ (วินาที)
-            timeLeft: 30,            // เวลาที่เหลืออยู่
+            timerDuration: TOTAL_GAME_SECONDS, // เวลารวมทั้งเกม (วินาที)
+            timeLeft: TOTAL_GAME_SECONDS,      // เวลาที่เหลืออยู่
             timerInterval: null,     // ตัวเก็บ setInterval
             isTimerRunning: false,   // สถานะตัวจับเวลา
             soundEnabled: true,      // เปิด/ปิดเสียง
             isAnswerShown: false,    // สถานะแสดงเฉลย
         };
 
-        // สีพาสเทลสำหรับสลับบนแผ่นป้ายให้ดูน่ารักสดใส
         const tilePalette = [
-            { bg: '#FFD6E0', text: '#8C3B50' }, // ชมพูพาสเทล
-            { bg: '#CBEFE1', text: '#25604B' }, // เขียวมิ้นต์
-            { bg: '#FCE8CC', text: '#825B2A' }, // ครีมพีช
-            { bg: '#E3D9F7', text: '#543C85' }, // ม่วงลาเวนเดอร์อ่อน
+            { bg: '#FFD6E0', text: '#8C3B50' },
+            { bg: '#CBEFE1', text: '#25604B' },
+            { bg: '#FCE8CC', text: '#825B2A' },
+            { bg: '#E3D9F7', text: '#543C85' },
         ];
 
-        // ==================== สร้างภาพตัวอย่าง SVG น่ารักๆ (พร้อมเล่นทันที) ====================
-        function createSampleSvgDataUri(emoji, title, bg1, bg2, accent) {
+        function createFallbackSvgDataUri(emoji, bg1, bg2, accent) {
             const svg = `
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
                 <defs>
@@ -481,39 +464,10 @@
                     </linearGradient>
                 </defs>
                 <rect width="500" height="500" fill="url(#g)" rx="36"/>
-                <circle cx="95" cy="95" r="55" fill="${accent}" opacity="0.35"/>
-                <circle cx="420" cy="400" r="75" fill="${accent}" opacity="0.3"/>
-                <circle cx="410" cy="110" r="24" fill="#FFFFFF" opacity="0.6"/>
-                <circle cx="110" cy="390" r="18" fill="#FFFFFF" opacity="0.6"/>
-                <circle cx="250" cy="250" r="150" fill="#FFFFFF" opacity="0.65"/>
+                <circle cx="250" cy="250" r="150" fill="${accent}" opacity="0.25"/>
                 <text x="250" y="295" font-size="185" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
             </svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
-        }
-
-        function getDefaultSamples() {
-            return [
-                {
-                    id: 'sample-1',
-                    src: createSampleSvgDataUri('🐱', 'น้องแมว', '#FFE5EC', '#FFF3D6', '#F4A2B5'),
-                    answer: 'น้องแมว'
-                },
-                {
-                    id: 'sample-2',
-                    src: createSampleSvgDataUri('🍣', 'ซูชิ', '#D8F3DC', '#FFFDF7', '#8ED1B8'),
-                    answer: 'ซูชิ'
-                },
-                {
-                    id: 'sample-3',
-                    src: createSampleSvgDataUri('🍓', 'สตรอว์เบอร์รี', '#FFD6E0', '#FFE8D6', '#FF99AC'),
-                    answer: 'สตรอว์เบอร์รี'
-                },
-                {
-                    id: 'sample-4',
-                    src: createSampleSvgDataUri('🧁', 'คัพเค้ก', '#E8DFF5', '#FCE1E4', '#CDB4DB'),
-                    answer: 'คัพเค้ก'
-                }
-            ];
         }
 
         // ==================== ระบบเสียง (Tone.js) ====================
@@ -617,7 +571,7 @@
 
             if (totalImages === 0) {
                 document.getElementById('currentIndexDisplay').textContent = 0;
-                gameImage.src = createSampleSvgDataUri('🖼️', 'ไม่มีภาพ', '#F7F1E5', '#FFFDF7', '#E6DCC8');
+                gameImage.src = createFallbackSvgDataUri('🖼️', '#F7F1E5', '#FFFDF7', '#E6DCC8');
                 tileGrid.innerHTML = '';
                 document.getElementById('openedCountDisplay').textContent = 0;
                 document.getElementById('totalTilesDisplay').textContent = 0;
@@ -630,13 +584,11 @@
             document.getElementById('currentIndexDisplay').textContent = state.currentIndex + 1;
             gameImage.src = currentItem.src;
 
-            // สร้างตารางแผ่นป้าย
             const totalTiles = state.gridSize * state.gridSize;
             tileGrid.style.gridTemplateColumns = `repeat(${state.gridSize}, minmax(0, 1fr))`;
             tileGrid.style.gridTemplateRows = `repeat(${state.gridSize}, minmax(0, 1fr))`;
             tileGrid.innerHTML = '';
 
-            // ปรับขนาดตัวเลขให้พอดีกับจำนวนช่อง
             let fontSizeClass = 'text-xl sm:text-2xl';
             if (state.gridSize === 4) fontSizeClass = 'text-lg sm:text-xl';
             if (state.gridSize === 5) fontSizeClass = 'text-base sm:text-lg';
@@ -654,7 +606,6 @@
                 if (state.revealedTiles.has(i)) {
                     wrapper.classList.add('revealed');
                 }
-
                 wrapper.onclick = () => revealTile(i);
 
                 const inner = document.createElement('div');
@@ -694,10 +645,9 @@
             playSound('flip');
             updateOpenedCounter();
 
-            // ถ้าเปิดครบทุกแผ่นแล้ว ให้โชว์เฉลยอัตโนมัติ
+            // เปิดครบทุกแผ่นแล้วให้โชว์เฉลย แต่ไม่หยุดเวลารวมของเกม
             if (state.revealedTiles.size === state.gridSize * state.gridSize) {
                 showAnswerBanner();
-                pauseTimer();
             }
         }
 
@@ -728,7 +678,6 @@
             }
             updateOpenedCounter();
             showAnswerBanner();
-            pauseTimer();
             playSound('revealAll');
         }
 
@@ -756,13 +705,13 @@
             state.isAnswerShown = false;
         }
 
+        // เปลี่ยนภาพโดยไม่รีเซ็ตเวลารวม
         function nextImage() {
             if (state.images.length === 0) return;
             state.currentIndex = (state.currentIndex + 1) % state.images.length;
             state.revealedTiles.clear();
             hideAnswerBanner();
             dismissTimeUp();
-            resetTimer();
             renderGameBoard();
             playSound('reset');
         }
@@ -772,7 +721,6 @@
             state.revealedTiles.clear();
             hideAnswerBanner();
             dismissTimeUp();
-            resetTimer();
             switchTab('play');
         }
 
@@ -800,7 +748,7 @@
             });
         }
 
-        // ==================== ระบบจับเวลา ====================
+        // ==================== ระบบจับเวลารวมทั้งเกม ====================
         function formatTime(sec) {
             const m = Math.floor(sec / 60);
             const s = sec % 60;
@@ -816,7 +764,6 @@
             const pct = state.timerDuration > 0 ? (state.timeLeft / state.timerDuration) * 100 : 0;
             bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
 
-            // เปลี่ยนสีแถบเวลาเมื่อใกล้หมด
             if (pct <= 25) {
                 bar.className = 'h-full bg-blush-dark rounded-full transition-all duration-300 ease-linear';
                 display.classList.add('text-blush-text');
@@ -875,13 +822,14 @@
             state.timeLeft = state.timerDuration;
             dismissTimeUp();
             updateTimerUI();
+            showToast('รีเซ็ตเวลารวมแล้ว');
         }
 
         function triggerTimeUp() {
             playSound('timeUp');
             const board = document.getElementById('boardContainer');
             board.classList.remove('animate-shake');
-            void board.offsetWidth; // trigger reflow
+            void board.offsetWidth;
             board.classList.add('animate-shake');
             document.getElementById('timeUpOverlay').classList.remove('hidden');
         }
@@ -895,28 +843,30 @@
             revealAllTiles();
         }
 
-        function setTimerDuration(seconds) {
+        function setTimerMinutes(minutes) {
+            const seconds = minutes * 60;
             state.timerDuration = seconds;
             state.timeLeft = seconds;
-            document.getElementById('customTimeInput').value = seconds;
+            document.getElementById('customTimeInput').value = minutes;
             pauseTimer();
             updateTimePresetButtonsUI();
-            showToast(`ตั้งเวลาเป็น ${seconds} วินาทีแล้ว`);
+            showToast(`ตั้งเวลารวมเป็น ${minutes} นาทีแล้ว`);
         }
 
         function applyCustomTime() {
             const val = parseInt(document.getElementById('customTimeInput').value, 10);
-            if (isNaN(val) || val < 5 || val > 600) {
-                showToast('กรุณากรอกเวลาระหว่าง 5 - 600 วินาที');
+            if (isNaN(val) || val < 1 || val > 180) {
+                showToast('กรุณากรอกเวลาระหว่าง 1 - 180 นาที');
                 return;
             }
-            setTimerDuration(val);
+            setTimerMinutes(val);
         }
 
         function updateTimePresetButtonsUI() {
+            const currentMinutes = Math.round(state.timerDuration / 60);
             document.querySelectorAll('.time-preset-btn').forEach(btn => {
-                const sec = parseInt(btn.getAttribute('data-time-btn'), 10);
-                if (sec === state.timerDuration) {
+                const mins = parseInt(btn.getAttribute('data-time-btn'), 10);
+                if (mins === currentMinutes) {
                     btn.classList.add('bg-mint', 'text-mint-text', 'border-mint-dark');
                     btn.classList.remove('bg-cream', 'text-cocoa', 'border-cream-dark');
                 } else {
@@ -935,7 +885,6 @@
             files.forEach(file => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    // ตัดนามสกุลไฟล์มาเป็นคำตอบเริ่มต้น
                     const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
                     state.images.push({
                         id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
@@ -1033,16 +982,16 @@
         }
 
         function resetSampleImages() {
-            state.images = getDefaultSamples();
+            state.images = defaultImages.map(item => ({ ...item }));
             state.currentIndex = 0;
             state.revealedTiles.clear();
             renderImageList();
-            showToast('กู้คืนภาพตัวอย่างน่ารักๆ แล้ว ✨');
+            showToast('กู้คืนชุดภาพหลัก (1–13) แล้ว ✨');
         }
 
         // ==================== เริ่มต้นใช้งานเมื่อโหลดหน้าเว็บ ====================
         window.onload = function () {
-            state.images = getDefaultSamples();
+            state.images = defaultImages.map(item => ({ ...item }));
             updateTimerUI();
             updateGridButtonsUI();
             updateTimePresetButtonsUI();
